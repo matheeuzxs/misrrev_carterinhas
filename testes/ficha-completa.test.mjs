@@ -34,7 +34,7 @@ test("CPF e datas são validados", () => {
 test("grava a ficha completa, recusa dados inválidos e exporta todas as colunas", async t => {
   const { req, login } = servico(t);
   for (const c of [{ nome: "" }, { telefone: "" }, { nascimento: "2099-01-01" }, { nascimento: "1990-02-30" }, { cpf: "123.456.789-00" },
-    { batismo: "1980-01-01" }, { estado_civil: "Noivo" }, { funcao: "Outro" }, { funcao: "Bispo" }]) {
+    { batismo: "1980-01-01" }, { estado_civil: "Noivo" }, { funcao: "Outro" }, { funcao: "Bispo" }, { funcao: "Missionario" }]) {
     assert.equal((await req("/api/cadastros", "POST", ficha(c))).status, 422, JSON.stringify(c));
   }
   for (const k of ["rg","cpf"]) assert.equal((await req("/api/cadastros", "POST", ficha({ [k]: "" }))).status, 422, "obrigatório: " + k);
@@ -114,4 +114,11 @@ test("banco de fotos: guarda, usa na pessoa (sai do banco) e recusa ficha desatu
   assert.equal((await req("/api/secretaria/fotos/" + b.id, "DELETE", undefined, { Cookie: c })).status, 200);
   lista = await (await req("/api/secretaria/fotos", "GET", undefined, { Cookie: c })).json();
   assert.equal(lista.fotos.length, 0);
+});
+
+test("missionário e missionária são cargos aceitos e usam o verso dos demais cargos", async t => {
+  const { req } = servico(t);
+  for (const funcao of ["Missionário", "Missionária"]) assert.equal((await req("/api/cadastros", "POST", ficha({ funcao, cpf: funcao === "Missionário" ? "52998224725" : "39053344705" }))).status, 201);
+  const { versoDaFuncao } = await import("../site/assets/dados.js");
+  assert.equal(versoDaFuncao("Missionária"), "verso2");
 });
