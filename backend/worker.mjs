@@ -374,7 +374,7 @@ function base64DeBloco(bytes) {
 // Artes oficiais que vêm instaladas com o site; entram no banco na primeira abertura da tela de carteirinhas.
 const ARTES_PADRAO = { frente: "/assets/impressao/arte/frente.png", verso: "/assets/impressao/arte/verso-ministerial.png", verso2: "/assets/impressao/arte/verso-demais.png" };
 // Aumente ao trocar as artes oficiais: o site reinstala a arte e as posições na próxima abertura.
-const VERSAO_ARTE_PADRAO = 2;
+const VERSAO_ARTE_PADRAO = 3;
 async function versaoArteInstalada(db) {
   try { return Number((await db.prepare("SELECT valor FROM configuracao WHERE chave='arte_padrao'").first())?.valor) || 0; }
   catch { return null; }

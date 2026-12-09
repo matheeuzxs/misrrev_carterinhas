@@ -8,32 +8,32 @@ export function modeloInicial() {
   const field = (lado, x, y, w, h, pt, extra = {}) => ({ lado, x, y, w, h, pt, cor: "#0f2347", fonte: "sans", negrito: false, alinhar: "esquerda", ...extra });
   const centro = (x, y, w, h, pt) => ({ x, y, w, h, pt, alinhar: "centro" });
   return { largura: 85.6, altura: 54, sangria: 0, campos: {
-    nome: field("frente", 3.96, 26.73, 53.77, 2.19, 6.5, { negrito: true }),
-    funcao: field("frente", 3.96, 32.67, 29.85, 2.19, 6.25),
-    batismo: field("frente", 36.65, 32.67, 21.08, 2.19, 6.25),
+    nome: field("frente", 3.96, 27.15, 53.77, 2.49, 7, { negrito: true }),
+    funcao: field("frente", 3.96, 33.28, 29.85, 2.23, 6.25),
+    batismo: field("frente", 36.65, 33.28, 21.08, 2.23, 6.25),
     foto: field("frente", 64.31, 20.07, 15.35, 20.82, 9),
     matricula: field("oculto", 3.96, 40, 26, 3, 6),
     ano: field("oculto", 34, 40, 18, 3, 6),
     telefone: field("oculto", 3.96, 44, 42, 3, 6),
-    pai: field("verso", 3.8, 11.16, 37.61, 1.5, 4.5),
-    mae: field("verso", 44.03, 11.16, 37.72, 1.5, 4.5),
-    nascimento: field("verso", 3.8, 15.49, 23.27, 1.66, 5),
-    estado_civil: field("verso", 29.75, 15.49, 23.81, 1.66, 5),
-    naturalidade: field("verso", 56.23, 15.49, 25.52, 1.66, 5),
-    rg: field("verso", 3.8, 19.99, 23.27, 1.71, 5),
-    cpf: field("verso", 29.75, 19.99, 23.81, 1.71, 5),
-    emissao: field("verso", 56.23, 19.99, 25.52, 1.71, 5)
+    pai: field("verso", 3.8, 11.45, 37.61, 1.7, 4.75),
+    mae: field("verso", 44.03, 11.45, 37.72, 1.7, 4.75),
+    nascimento: field("verso", 3.8, 15.82, 23.27, 1.87, 5.25),
+    estado_civil: field("verso", 29.75, 15.82, 23.81, 1.87, 5.25),
+    naturalidade: field("verso", 56.23, 15.82, 25.52, 1.87, 5.25),
+    rg: field("verso", 3.8, 20.37, 23.27, 1.87, 5.25),
+    cpf: field("verso", 29.75, 20.37, 23.81, 1.87, 5.25),
+    emissao: field("verso", 56.23, 20.37, 25.52, 1.87, 5.25)
   },
   // O verso simplificado (demais cargos) tem as linhas em outro lugar e o texto centralizado.
   posicoesVerso2: {
-    pai: centro(8.03, 15.9, 33.38, 2.8, 7.5),
-    mae: centro(44.14, 15.9, 33.38, 2.8, 7.5),
-    nascimento: centro(8.03, 27.9, 20.65, 2.8, 7.5),
-    estado_civil: centro(32.47, 27.9, 20.6, 2.8, 7.5),
-    naturalidade: centro(56.87, 27.9, 20.65, 2.8, 7.5),
-    rg: centro(8.03, 39.6, 20.65, 2.8, 7.5),
-    cpf: centro(32.47, 39.6, 20.6, 2.8, 7.5),
-    emissao: centro(56.87, 39.6, 20.65, 2.8, 7.5)
+    pai: centro(8.03, 16.59, 33.38, 2.67, 7.5),
+    mae: centro(44.14, 16.59, 33.38, 2.67, 7.5),
+    nascimento: centro(8.03, 28.63, 20.65, 2.67, 7.5),
+    estado_civil: centro(32.47, 28.63, 20.6, 2.67, 7.5),
+    naturalidade: centro(56.87, 28.63, 20.65, 2.67, 7.5),
+    rg: centro(8.03, 40.35, 20.65, 2.67, 7.5),
+    cpf: centro(32.47, 40.35, 20.6, 2.67, 7.5),
+    emissao: centro(56.87, 40.35, 20.65, 2.67, 7.5)
   }};
 }
 
