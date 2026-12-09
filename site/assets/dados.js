@@ -1,6 +1,6 @@
-export const FUNCOES = ["Membro","Cooperador(a)","Diácono","Diaconisa","Presbítero","Evangelista","Missionário","Missionária","Pastor(a)","Pastor-presidente","Pastora-presidente"];
+export const FUNCOES = ["Membro","Cooperador(a)","Diácono","Diaconisa","Presbítero","Evangelista","Missionário","Missionária","Pastor(a)","Pastor-presidente","Pastora vice-presidente"];
 // Estes cargos usam o verso com a Constituição; os demais usam o verso dos demais cargos.
-export const FUNCOES_MINISTERIAIS = ["Presbítero","Evangelista","Pastor(a)","Pastor-presidente","Pastora-presidente"];
+export const FUNCOES_MINISTERIAIS = ["Presbítero","Evangelista","Pastor(a)","Pastor-presidente","Pastora vice-presidente"];
 // Uma pessoa pode ter mais de um cargo; ficam guardados juntos, separados por vírgula, na ordem da lista.
 export const MAX_FUNCOES = 3;
 export function funcoesDe(valor) {

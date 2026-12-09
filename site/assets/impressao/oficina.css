@@ -63,3 +63,6 @@
 .mini-vazia{display:none}
 .arte-resumo .pendente img{display:none}
 .arte-resumo .pendente .mini-vazia{display:flex;align-items:center;justify-content:center;text-align:center;aspect-ratio:85.6/54;border:1px dashed #c9b48c;border-radius:8px;background:#fbf8f1;color:#9a6512;font-size:12.5px;font-weight:600;padding:8px}
+.impressao-fixa{margin:0 0 12px;padding:10px 14px;border-radius:8px;background:#eef2f8;color:#14233b;font-size:14px}
+.ajustes-impressao{margin:0 0 14px}.ajustes-impressao summary{cursor:pointer;font-size:13px;color:#5d6b7c;font-weight:600;padding:4px 0}
+.ajustes-impressao[open] summary{margin-bottom:10px}

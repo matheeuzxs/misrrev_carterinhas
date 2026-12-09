@@ -48,11 +48,11 @@ img{max-width:100%;display:block}
 .card-art{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* Posições iguais às do modelo de impressão (85,6 × 54 mm), em % do cartão. */
 .card-name,.card-funcao,.card-batismo{position:absolute;color:#0f2347;font-family:Helvetica,Arial,var(--sans);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card-name{left:4.5%;top:51.5%;width:63.3%;font-size:4.5cqw;font-weight:700}
-.card-name.long-name{font-size:3.4cqw;top:52.5%}
-.card-funcao{left:4.5%;top:67.8%;width:35.5%;font-size:3.5cqw;font-weight:400}
-.card-batismo{left:43.2%;top:67.8%;width:24.6%;font-size:3.5cqw;font-weight:400}
-.card-foto{position:absolute;left:75.2%;top:38.1%;width:18%;height:38.4%;display:flex;align-items:center;justify-content:center;text-align:center;font:500 2.3cqw/1.25 var(--sans);color:#8a97a8}
+.card-name{left:4.6%;top:49.3%;width:62.8%;font-size:3cqw;font-weight:700}
+.card-name.long-name{font-size:2.5cqw;top:49.8%}
+.card-funcao{left:4.6%;top:60.8%;width:34.8%;font-size:2.6cqw;font-weight:400}
+.card-batismo{left:42.8%;top:60.8%;width:24.6%;font-size:2.6cqw;font-weight:400}
+.card-foto{position:absolute;left:75.1%;top:37.2%;width:17.9%;height:38.6%;display:flex;align-items:center;justify-content:center;text-align:center;font:500 2.3cqw/1.25 var(--sans);color:#8a97a8}
 .card-caption{position:absolute;right:6px;bottom:-32px;display:flex;align-items:center;gap:9px;font-size:10px;color:#e1e5eb;letter-spacing:.025em}
 .card-caption span{width:22px;height:1px;background:#d7bc8e}
 .layout{display:grid;grid-template-columns:minmax(0,1.78fr) minmax(265px,1fr);align-items:start;gap:28px;padding-block:37px 44px}

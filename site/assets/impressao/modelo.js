@@ -4,24 +4,36 @@ export const CAMPOS_CARTAO = { nome: "Nome", matricula: "Matrícula", funcao: "F
 export const LIMITE_ARTE = 6 * 1024 * 1024;
 
 export function modeloInicial() {
-  // Posições medidas na arte oficial da carteira de membro (frente e verso), 85,6 × 54 mm sem sangria.
+  // Posições medidas na arte oficial (frente, verso com a Constituição e verso simplificado), 85,6 × 54 mm sem sangria.
   const field = (lado, x, y, w, h, pt, extra = {}) => ({ lado, x, y, w, h, pt, cor: "#0f2347", fonte: "sans", negrito: false, alinhar: "esquerda", ...extra });
+  const centro = (x, y, w, h, pt) => ({ x, y, w, h, pt, alinhar: "centro" });
   return { largura: 85.6, altura: 54, sangria: 0, campos: {
-    nome: field("frente", 3.86, 27.6, 54.21, 3.86, 10.5, { negrito: true }),
-    funcao: field("frente", 3.86, 36.37, 30.45, 3.29, 8.5),
-    batismo: field("frente", 36.99, 36.37, 21.08, 3.29, 8.5),
-    foto: field("frente", 64.32, 20.55, 15.41, 20.72, 9),
-    matricula: field("oculto", 3.86, 42, 26, 4, 8),
-    ano: field("oculto", 34, 42, 18, 4, 8),
-    telefone: field("oculto", 3.86, 46, 42, 4, 8),
-    pai: field("verso", 3.69, 9.81, 37.87, 1.81, 5),
-    mae: field("verso", 43.84, 9.81, 37.97, 1.81, 5),
-    nascimento: field("verso", 3.69, 14.78, 23.23, 1.95, 5.25),
-    estado_civil: field("verso", 29.71, 14.78, 23.6, 1.95, 5.25),
-    naturalidade: field("verso", 56.16, 14.78, 25.65, 1.95, 5.25),
-    rg: field("verso", 3.69, 19.88, 23.23, 1.95, 5.25),
-    cpf: field("verso", 29.71, 19.88, 23.6, 1.95, 5.25),
-    emissao: field("verso", 56.16, 19.88, 25.65, 1.95, 5.25)
+    nome: field("frente", 3.96, 26.73, 53.77, 2.19, 6.5, { negrito: true }),
+    funcao: field("frente", 3.96, 32.67, 29.85, 2.19, 6.25),
+    batismo: field("frente", 36.65, 32.67, 21.08, 2.19, 6.25),
+    foto: field("frente", 64.31, 20.07, 15.35, 20.82, 9),
+    matricula: field("oculto", 3.96, 40, 26, 3, 6),
+    ano: field("oculto", 34, 40, 18, 3, 6),
+    telefone: field("oculto", 3.96, 44, 42, 3, 6),
+    pai: field("verso", 3.8, 11.16, 37.61, 1.5, 4.5),
+    mae: field("verso", 44.03, 11.16, 37.72, 1.5, 4.5),
+    nascimento: field("verso", 3.8, 15.49, 23.27, 1.66, 5),
+    estado_civil: field("verso", 29.75, 15.49, 23.81, 1.66, 5),
+    naturalidade: field("verso", 56.23, 15.49, 25.52, 1.66, 5),
+    rg: field("verso", 3.8, 19.99, 23.27, 1.71, 5),
+    cpf: field("verso", 29.75, 19.99, 23.81, 1.71, 5),
+    emissao: field("verso", 56.23, 19.99, 25.52, 1.71, 5)
+  },
+  // O verso simplificado (demais cargos) tem as linhas em outro lugar e o texto centralizado.
+  posicoesVerso2: {
+    pai: centro(8.03, 15.9, 33.38, 2.8, 7.5),
+    mae: centro(44.14, 15.9, 33.38, 2.8, 7.5),
+    nascimento: centro(8.03, 27.9, 20.65, 2.8, 7.5),
+    estado_civil: centro(32.47, 27.9, 20.6, 2.8, 7.5),
+    naturalidade: centro(56.87, 27.9, 20.65, 2.8, 7.5),
+    rg: centro(8.03, 39.6, 20.65, 2.8, 7.5),
+    cpf: centro(32.47, 39.6, 20.6, 2.8, 7.5),
+    emissao: centro(56.87, 39.6, 20.65, 2.8, 7.5)
   }};
 }
 

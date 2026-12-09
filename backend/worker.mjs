@@ -372,7 +372,13 @@ function base64DeBloco(bytes) {
 }
 
 // Artes oficiais que vêm instaladas com o site; entram no banco na primeira abertura da tela de carteirinhas.
-const ARTES_PADRAO = { frente: "/assets/impressao/arte/frente.png", verso: "/assets/impressao/arte/verso-ministerial.png" };
+const ARTES_PADRAO = { frente: "/assets/impressao/arte/frente.png", verso: "/assets/impressao/arte/verso-ministerial.png", verso2: "/assets/impressao/arte/verso-demais.png" };
+// Aumente ao trocar as artes oficiais: o site reinstala a arte e as posições na próxima abertura.
+const VERSAO_ARTE_PADRAO = 2;
+async function versaoArteInstalada(db) {
+  try { return Number((await db.prepare("SELECT valor FROM configuracao WHERE chave='arte_padrao'").first())?.valor) || 0; }
+  catch { return null; }
+}
 function comandosDaArte(db, chave, tipo, bytes, now) {
   const statements = [db.prepare("INSERT INTO artes_carteirinha(chave,tipo,tamanho,criada_em) VALUES(?,?,?,?) ON CONFLICT(chave) DO UPDATE SET criada_em=excluded.criada_em").bind(chave,tipo,bytes.length,now)];
   for (let i=0;i<bytes.length;i+=TAMANHO_BLOCO) {
@@ -392,8 +398,11 @@ async function instalarArtePadrao(db, env, url) {
     chaves[lado] = hex(await crypto.subtle.digest("SHA-256", bytes));
     statements.push(...comandosDaArte(db, chaves[lado], tipo, bytes, now));
   }
-  statements.push(db.prepare("UPDATE modelo_carteirinha SET revisao=1,configuracao=?,frente=?,pagina_frente=1,verso=?,pagina_verso=1 WHERE id=1 AND revisao=0")
-    .bind(JSON.stringify(modeloInicial()), chaves.frente, chaves.verso));
+  statements.push(db.prepare("UPDATE modelo_carteirinha SET revisao=revisao+1,configuracao=?,frente=?,pagina_frente=1,verso=?,pagina_verso=1,verso2=?,pagina_verso2=1 WHERE id=1")
+    .bind(JSON.stringify(modeloInicial()), chaves.frente, chaves.verso, chaves.verso2));
+  statements.push(db.prepare("INSERT INTO configuracao(chave,valor) VALUES('arte_padrao',?) ON CONFLICT(chave) DO UPDATE SET valor=excluded.valor").bind(String(VERSAO_ARTE_PADRAO)));
+  // Artes antigas que ficaram sem uso saem do banco.
+  statements.push(db.prepare("DELETE FROM artes_carteirinha WHERE NOT EXISTS (SELECT 1 FROM modelo_carteirinha WHERE frente=artes_carteirinha.chave OR verso=artes_carteirinha.chave OR verso2=artes_carteirinha.chave)"));
   await db.batch(statements);
 }
 
@@ -437,7 +446,8 @@ async function confirmarLado(db, side) {
 async function modeloDaSecretaria(request, db, env) {
   if (request.method === "GET") {
     let row = await db.prepare(SELECT_MODELO).first();
-    if (!row.revisao) { await instalarArtePadrao(db, env, request.url); row = await db.prepare(SELECT_MODELO).first(); }
+    const instalada = await versaoArteInstalada(db);
+    if (!row.revisao || (instalada !== null && instalada < VERSAO_ARTE_PADRAO)) { await instalarArtePadrao(db, env, request.url); row = await db.prepare(SELECT_MODELO).first(); }
     return json(modeloDaLinha(row));
   }
   requireMethod(request, "PUT");

@@ -236,8 +236,10 @@ export async function gerarPdf({model,artes,fichas,papel="A4",virada="longa",mar
         desenharFundo(page,fundoDe(side,ficha),x,y,mm(layout.cartaoW),mm(layout.cartaoH));
         const photo=model.campos.foto;
         if(photo.lado===side) dadosFoto(page,image,photo,left+mm(photo.x),top-mm(photo.y),fonts.sansR,prova);
-        for(const [key,c] of Object.entries(model.campos)) {
-          if(key==="foto" || c.lado!==side || !Object.hasOwn(CAMPOS_CARTAO,key)) continue;
+        const noVerso2=side==="verso" && (prova ? ladoProva==="verso2" : versoDaFuncao(ficha.funcao)==="verso2");
+        for(const [key,base] of Object.entries(model.campos)) {
+          if(key==="foto" || base.lado!==side || !Object.hasOwn(CAMPOS_CARTAO,key)) continue;
+          const c=noVerso2 && model.posicoesVerso2?.[key] ? { ...base, ...model.posicoesVerso2[key] } : base;
           const texto=key==="telefone" ? mostrarTelefone(ficha.telefone) : key==="cpf" ? mostrarCpf(ficha.cpf) : ["nascimento","batismo","emissao"].includes(key) ? mostrarData(ficha[key]) : key==="pai" ? "Pai: "+(ficha.pai??"") : key==="mae" ? "Mãe: "+(ficha.mae??"") : String(ficha[key]??"");
           await escrever(doc,page,fonts,key,c,texto,left+mm(c.x),top-mm(c.y),ficha.nome);
         }

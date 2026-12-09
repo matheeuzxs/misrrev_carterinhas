@@ -5,24 +5,36 @@ const CAMPOS_CARTAO = { nome: "Nome", matricula: "Matrícula", funcao: "Função
 const LIMITE_ARTE = 6 * 1024 * 1024;
 
 function modeloInicial() {
-  // Posições medidas na arte oficial da carteira de membro (frente e verso), 85,6 × 54 mm sem sangria.
+  // Posições medidas na arte oficial (frente, verso com a Constituição e verso simplificado), 85,6 × 54 mm sem sangria.
   const field = (lado, x, y, w, h, pt, extra = {}) => ({ lado, x, y, w, h, pt, cor: "#0f2347", fonte: "sans", negrito: false, alinhar: "esquerda", ...extra });
+  const centro = (x, y, w, h, pt) => ({ x, y, w, h, pt, alinhar: "centro" });
   return { largura: 85.6, altura: 54, sangria: 0, campos: {
-    nome: field("frente", 3.86, 27.6, 54.21, 3.86, 10.5, { negrito: true }),
-    funcao: field("frente", 3.86, 36.37, 30.45, 3.29, 8.5),
-    batismo: field("frente", 36.99, 36.37, 21.08, 3.29, 8.5),
-    foto: field("frente", 64.32, 20.55, 15.41, 20.72, 9),
-    matricula: field("oculto", 3.86, 42, 26, 4, 8),
-    ano: field("oculto", 34, 42, 18, 4, 8),
-    telefone: field("oculto", 3.86, 46, 42, 4, 8),
-    pai: field("verso", 3.69, 9.81, 37.87, 1.81, 5),
-    mae: field("verso", 43.84, 9.81, 37.97, 1.81, 5),
-    nascimento: field("verso", 3.69, 14.78, 23.23, 1.95, 5.25),
-    estado_civil: field("verso", 29.71, 14.78, 23.6, 1.95, 5.25),
-    naturalidade: field("verso", 56.16, 14.78, 25.65, 1.95, 5.25),
-    rg: field("verso", 3.69, 19.88, 23.23, 1.95, 5.25),
-    cpf: field("verso", 29.71, 19.88, 23.6, 1.95, 5.25),
-    emissao: field("verso", 56.16, 19.88, 25.65, 1.95, 5.25)
+    nome: field("frente", 3.96, 26.73, 53.77, 2.19, 6.5, { negrito: true }),
+    funcao: field("frente", 3.96, 32.67, 29.85, 2.19, 6.25),
+    batismo: field("frente", 36.65, 32.67, 21.08, 2.19, 6.25),
+    foto: field("frente", 64.31, 20.07, 15.35, 20.82, 9),
+    matricula: field("oculto", 3.96, 40, 26, 3, 6),
+    ano: field("oculto", 34, 40, 18, 3, 6),
+    telefone: field("oculto", 3.96, 44, 42, 3, 6),
+    pai: field("verso", 3.8, 11.16, 37.61, 1.5, 4.5),
+    mae: field("verso", 44.03, 11.16, 37.72, 1.5, 4.5),
+    nascimento: field("verso", 3.8, 15.49, 23.27, 1.66, 5),
+    estado_civil: field("verso", 29.75, 15.49, 23.81, 1.66, 5),
+    naturalidade: field("verso", 56.23, 15.49, 25.52, 1.66, 5),
+    rg: field("verso", 3.8, 19.99, 23.27, 1.71, 5),
+    cpf: field("verso", 29.75, 19.99, 23.81, 1.71, 5),
+    emissao: field("verso", 56.23, 19.99, 25.52, 1.71, 5)
+  },
+  // O verso simplificado (demais cargos) tem as linhas em outro lugar e o texto centralizado.
+  posicoesVerso2: {
+    pai: centro(8.03, 15.9, 33.38, 2.8, 7.5),
+    mae: centro(44.14, 15.9, 33.38, 2.8, 7.5),
+    nascimento: centro(8.03, 27.9, 20.65, 2.8, 7.5),
+    estado_civil: centro(32.47, 27.9, 20.6, 2.8, 7.5),
+    naturalidade: centro(56.87, 27.9, 20.65, 2.8, 7.5),
+    rg: centro(8.03, 39.6, 20.65, 2.8, 7.5),
+    cpf: centro(32.47, 39.6, 20.6, 2.8, 7.5),
+    emissao: centro(56.87, 39.6, 20.65, 2.8, 7.5)
   }};
 }
 
@@ -65,9 +77,9 @@ function pendenciasDaFicha(campos, ficha) {
 }
 
 
-const FUNCOES = ["Membro","Cooperador(a)","Diácono","Diaconisa","Presbítero","Evangelista","Missionário","Missionária","Pastor(a)","Pastor-presidente","Pastora-presidente"];
+const FUNCOES = ["Membro","Cooperador(a)","Diácono","Diaconisa","Presbítero","Evangelista","Missionário","Missionária","Pastor(a)","Pastor-presidente","Pastora vice-presidente"];
 // Estes cargos usam o verso com a Constituição; os demais usam o verso dos demais cargos.
-const FUNCOES_MINISTERIAIS = ["Presbítero","Evangelista","Pastor(a)","Pastor-presidente","Pastora-presidente"];
+const FUNCOES_MINISTERIAIS = ["Presbítero","Evangelista","Pastor(a)","Pastor-presidente","Pastora vice-presidente"];
 // Uma pessoa pode ter mais de um cargo; ficam guardados juntos, separados por vírgula, na ordem da lista.
 const MAX_FUNCOES = 3;
 function funcoesDe(valor) {
@@ -591,7 +603,13 @@ function base64DeBloco(bytes) {
 }
 
 // Artes oficiais que vêm instaladas com o site; entram no banco na primeira abertura da tela de carteirinhas.
-const ARTES_PADRAO = { frente: "/assets/impressao/arte/frente.png", verso: "/assets/impressao/arte/verso-ministerial.png" };
+const ARTES_PADRAO = { frente: "/assets/impressao/arte/frente.png", verso: "/assets/impressao/arte/verso-ministerial.png", verso2: "/assets/impressao/arte/verso-demais.png" };
+// Aumente ao trocar as artes oficiais: o site reinstala a arte e as posições na próxima abertura.
+const VERSAO_ARTE_PADRAO = 2;
+async function versaoArteInstalada(db) {
+  try { return Number((await db.prepare("SELECT valor FROM configuracao WHERE chave='arte_padrao'").first())?.valor) || 0; }
+  catch { return null; }
+}
 function comandosDaArte(db, chave, tipo, bytes, now) {
   const statements = [db.prepare("INSERT INTO artes_carteirinha(chave,tipo,tamanho,criada_em) VALUES(?,?,?,?) ON CONFLICT(chave) DO UPDATE SET criada_em=excluded.criada_em").bind(chave,tipo,bytes.length,now)];
   for (let i=0;i<bytes.length;i+=TAMANHO_BLOCO) {
@@ -611,8 +629,11 @@ async function instalarArtePadrao(db, env, url) {
     chaves[lado] = hex(await crypto.subtle.digest("SHA-256", bytes));
     statements.push(...comandosDaArte(db, chaves[lado], tipo, bytes, now));
   }
-  statements.push(db.prepare("UPDATE modelo_carteirinha SET revisao=1,configuracao=?,frente=?,pagina_frente=1,verso=?,pagina_verso=1 WHERE id=1 AND revisao=0")
-    .bind(JSON.stringify(modeloInicial()), chaves.frente, chaves.verso));
+  statements.push(db.prepare("UPDATE modelo_carteirinha SET revisao=revisao+1,configuracao=?,frente=?,pagina_frente=1,verso=?,pagina_verso=1,verso2=?,pagina_verso2=1 WHERE id=1")
+    .bind(JSON.stringify(modeloInicial()), chaves.frente, chaves.verso, chaves.verso2));
+  statements.push(db.prepare("INSERT INTO configuracao(chave,valor) VALUES('arte_padrao',?) ON CONFLICT(chave) DO UPDATE SET valor=excluded.valor").bind(String(VERSAO_ARTE_PADRAO)));
+  // Artes antigas que ficaram sem uso saem do banco.
+  statements.push(db.prepare("DELETE FROM artes_carteirinha WHERE NOT EXISTS (SELECT 1 FROM modelo_carteirinha WHERE frente=artes_carteirinha.chave OR verso=artes_carteirinha.chave OR verso2=artes_carteirinha.chave)"));
   await db.batch(statements);
 }
 
@@ -656,7 +677,8 @@ async function confirmarLado(db, side) {
 async function modeloDaSecretaria(request, db, env) {
   if (request.method === "GET") {
     let row = await db.prepare(SELECT_MODELO).first();
-    if (!row.revisao) { await instalarArtePadrao(db, env, request.url); row = await db.prepare(SELECT_MODELO).first(); }
+    const instalada = await versaoArteInstalada(db);
+    if (!row.revisao || (instalada !== null && instalada < VERSAO_ARTE_PADRAO)) { await instalarArtePadrao(db, env, request.url); row = await db.prepare(SELECT_MODELO).first(); }
     return json(modeloDaLinha(row));
   }
   requireMethod(request, "PUT");
