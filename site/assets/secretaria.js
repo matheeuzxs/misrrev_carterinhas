@@ -1,6 +1,6 @@
 import { $, api, aviso, linkArquivo, mascarar, prepararFoto, caixasDeCargo } from "./comum.js";
 import { funcoesDe, limparTexto, mostrarTelefone, mostrarCpf, mascaraCpf, formatarRg, digitosTelefone, camposPendentes, SITUACOES, validarDados } from "./dados.js";
-const cargosFicha = caixasDeCargo($("#ed-funcao"), 3);
+const cargosFicha = caixasDeCargo($("#ed-funcao"), 2);
 const EXTRAS = ["nascimento","batismo","estado_civil","naturalidade","pai","mae","rg","cpf"];
 
 const base = "/api/secretaria";

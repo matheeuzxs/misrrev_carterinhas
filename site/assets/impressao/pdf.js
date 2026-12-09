@@ -125,12 +125,35 @@ function ajustarTexto(text,field,measure) {
   }
   return null;
 }
+// Nomes saem sempre no mesmo tamanho de letra: se não couberem, os nomes do meio viram iniciais,
+// do último para o primeiro, e depois "da/de/do/dos/das/e" saem. Primeiro e último nome ficam inteiros.
+const PARTICULAS=new Set(["da","de","do","das","dos","e","d'"]);
+export function versoesAbreviadas(texto) {
+  const m=/^((?:Pai|Mãe): )?(.*)$/.exec(texto), prefixo=m[1]||"", partes=m[2].split(/\s+/).filter(Boolean);
+  const versoes=[prefixo+partes.join(" ")];
+  if(partes.length<3) return versoes;
+  const atual=[...partes];
+  for(let i=partes.length-2;i>=1;i--) {
+    if(PARTICULAS.has(partes[i].toLocaleLowerCase("pt-BR"))) continue;
+    atual[i]=partes[i][0].toLocaleUpperCase("pt-BR")+".";
+    versoes.push(prefixo+atual.join(" "));
+  }
+  versoes.push(prefixo+atual.filter((p,i)=>i===0||i===atual.length-1||!PARTICULAS.has(p.toLocaleLowerCase("pt-BR"))).join(" "));
+  return [...new Set(versoes)];
+}
+const CAMPOS_DE_NOME=new Set(["nome","pai","mae"]);
+// Tamanho fixo (field.pt) em uma linha; só reduz a letra se nem abreviando couber.
+function ajustarFixo(key,text,field,measure) {
+  const maxW=mm(field.w), opcoes=CAMPOS_DE_NOME.has(key) ? versoesAbreviadas(text) : [text];
+  for(const v of opcoes) if(measure(v,field.pt)<=maxW+.01 && field.pt<=mm(field.h)+.01) return { size:field.pt,lines:[v],advance:field.pt*1.12 };
+  return ajustarTexto(opcoes.at(-1),field,measure);
+}
 function deslocamento(align,width,measured) {
   return align==="direita" ? width-measured : align==="centro" ? (width-measured)/2:0;
 }
 function fonteId(f) { return f.fonte+(f.negrito?"B":"R"); }
 
-async function textoEmImagem(doc,page,text,field,x,top) {
+async function textoEmImagem(doc,page,text,field,x,top,key="") {
   // Para caracteres fora de WinAnsi, o navegador usa as fontes do sistema em 600 dpi.
   if (typeof document==="undefined") throw new Error("Este nome requer a composição no navegador.");
   const scale=600/72;
@@ -140,7 +163,7 @@ async function textoEmImagem(doc,page,text,field,x,top) {
   ctx.scale(scale,scale);
   const setFont=size=>{ctx.font=(field.negrito?"bold ":"")+size+"px "+(field.fonte==="serif"?"Georgia, serif":"Arial, sans-serif");};
   const measure=(s,size)=>{setFont(size);return ctx.measureText(s).width;};
-  const fit=ajustarTexto(text,field,measure);
+  const fit=ajustarFixo(key,text,field,measure);
   if(!fit) return false;
   setFont(fit.size);ctx.fillStyle=field.cor;ctx.textBaseline="top";
   fit.lines.forEach((line,i)=>ctx.fillText(line,deslocamento(field.alinhar,mm(field.w),measure(line,fit.size)),i*fit.advance));
@@ -156,11 +179,11 @@ async function escrever(doc,page,fonts,key,field,text,x,top,nome) {
   try {font.encodeText(text);} catch {supported=false;}
   const fail=()=>new Error("A caixa de "+CAMPOS_CARTAO[key]+" é pequena para “"+nome+"”. Aumente a largura ou a altura do campo no modelo.");
   if(!supported) {
-    if(!(await textoEmImagem(doc,page,text,field,x,top))) throw fail();
+    if(!(await textoEmImagem(doc,page,text,field,x,top,key))) throw fail();
     return;
   }
   const measure=(s,size)=>font.widthOfTextAtSize(s,size);
-  const fit=ajustarTexto(text,field,measure);
+  const fit=ajustarFixo(key,text,field,measure);
   if(!fit) throw fail();
   const ascent=font.heightAtSize(fit.size,{descender:false});
   for(const [i,line] of fit.lines.entries()) {

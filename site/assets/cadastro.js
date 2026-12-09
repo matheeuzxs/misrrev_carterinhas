@@ -2,7 +2,7 @@ import { $, api, aviso, definirErro, mascarar, caixasDeCargo } from "./comum.js"
 import { PAI_NAO_CONSTA, camposPendentes, limparTexto, digitosTelefone, mascaraCpf, formatarRg, mostrarTelefone, mostrarData, mostrarCpf, hojeSP, validarDados, juntarFuncoes, VERSAO_CONSENTIMENTO, TEXTO_CONSENTIMENTO } from "./dados.js";
 
 const form = $("#member-form");
-const cargos = caixasDeCargo($("#funcao"), 3, () => preview());
+const cargos = caixasDeCargo($("#funcao"), 2, () => preview());
 const entry = $("#entry-step");
 const review = $("#review-step");
 const success = $("#success");

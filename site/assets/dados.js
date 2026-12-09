@@ -2,7 +2,7 @@ export const FUNCOES = ["Membro","Cooperador(a)","Diácono","Diaconisa","Presbí
 // Estes cargos usam o verso com a Constituição; os demais usam o verso dos demais cargos.
 export const FUNCOES_MINISTERIAIS = ["Presbítero","Evangelista","Pastor(a)","Pastor-presidente","Pastora vice-presidente"];
 // Uma pessoa pode ter mais de um cargo; ficam guardados juntos, separados por vírgula, na ordem da lista.
-export const MAX_FUNCOES = 3;
+export const MAX_FUNCOES = 2;
 export function funcoesDe(valor) {
   const lista = Array.isArray(valor) ? valor : String(valor ?? "").split(",");
   return lista.map(limparTexto).filter(Boolean);

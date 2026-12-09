@@ -10,8 +10,8 @@ function modeloInicial() {
   const centro = (x, y, w, h, pt) => ({ x, y, w, h, pt, alinhar: "centro" });
   return { largura: 85.6, altura: 54, sangria: 0, campos: {
     nome: field("frente", 3.96, 27.15, 53.77, 2.49, 7, { negrito: true }),
-    funcao: field("frente", 3.96, 33.28, 29.85, 2.23, 6.25),
-    batismo: field("frente", 36.65, 33.28, 21.08, 2.23, 6.25),
+    funcao: field("frente", 3.96, 33.54, 29.85, 2.23, 5.25),
+    batismo: field("frente", 36.65, 33.54, 21.08, 2.23, 5.25),
     foto: field("frente", 64.31, 20.07, 15.35, 20.82, 9),
     matricula: field("oculto", 3.96, 40, 26, 3, 6),
     ano: field("oculto", 34, 40, 18, 3, 6),
@@ -27,14 +27,14 @@ function modeloInicial() {
   },
   // O verso simplificado (demais cargos) tem as linhas em outro lugar e o texto centralizado.
   posicoesVerso2: {
-    pai: centro(8.03, 16.59, 33.38, 2.67, 7.5),
-    mae: centro(44.14, 16.59, 33.38, 2.67, 7.5),
-    nascimento: centro(8.03, 28.63, 20.65, 2.67, 7.5),
-    estado_civil: centro(32.47, 28.63, 20.6, 2.67, 7.5),
-    naturalidade: centro(56.87, 28.63, 20.65, 2.67, 7.5),
-    rg: centro(8.03, 40.35, 20.65, 2.67, 7.5),
-    cpf: centro(32.47, 40.35, 20.6, 2.67, 7.5),
-    emissao: centro(56.87, 40.35, 20.65, 2.67, 7.5)
+    pai: centro(8.03, 17.16, 33.38, 2.67, 5.25),
+    mae: centro(44.14, 17.16, 33.38, 2.67, 5.25),
+    nascimento: centro(6.35, 29.2, 24, 2.67, 5.25),
+    estado_civil: centro(30.77, 29.2, 24, 2.67, 5.25),
+    naturalidade: centro(55.2, 29.2, 24, 2.67, 5.25),
+    rg: centro(6.35, 40.92, 24, 2.67, 5.25),
+    cpf: centro(30.77, 40.92, 24, 2.67, 5.25),
+    emissao: centro(55.2, 40.92, 24, 2.67, 5.25)
   }};
 }
 
@@ -81,7 +81,7 @@ const FUNCOES = ["Membro","Cooperador(a)","Diácono","Diaconisa","Presbítero","
 // Estes cargos usam o verso com a Constituição; os demais usam o verso dos demais cargos.
 const FUNCOES_MINISTERIAIS = ["Presbítero","Evangelista","Pastor(a)","Pastor-presidente","Pastora vice-presidente"];
 // Uma pessoa pode ter mais de um cargo; ficam guardados juntos, separados por vírgula, na ordem da lista.
-const MAX_FUNCOES = 3;
+const MAX_FUNCOES = 2;
 function funcoesDe(valor) {
   const lista = Array.isArray(valor) ? valor : String(valor ?? "").split(",");
   return lista.map(limparTexto).filter(Boolean);
@@ -605,7 +605,7 @@ function base64DeBloco(bytes) {
 // Artes oficiais que vêm instaladas com o site; entram no banco na primeira abertura da tela de carteirinhas.
 const ARTES_PADRAO = { frente: "/assets/impressao/arte/frente.png", verso: "/assets/impressao/arte/verso-ministerial.png", verso2: "/assets/impressao/arte/verso-demais.png" };
 // Aumente ao trocar as artes oficiais: o site reinstala a arte e as posições na próxima abertura.
-const VERSAO_ARTE_PADRAO = 3;
+const VERSAO_ARTE_PADRAO = 4;
 async function versaoArteInstalada(db) {
   try { return Number((await db.prepare("SELECT valor FROM configuracao WHERE chave='arte_padrao'").first())?.valor) || 0; }
   catch { return null; }

@@ -123,7 +123,7 @@ test("missionário e missionária são cargos aceitos e usam o verso dos demais 
   assert.equal(versoDaFuncao("Missionária"), "verso2");
 });
 
-test("uma pessoa pode ter até 3 cargos; o verso segue o cargo ministerial", async t => {
+test("uma pessoa pode ter até 2 cargos; o verso segue o cargo ministerial", async t => {
   const { req, login } = servico(t);
   const d = await import("../site/assets/dados.js");
   assert.equal(d.juntarFuncoes(["Missionário", "Pastor(a)"]), "Missionário, Pastor(a)");
@@ -132,7 +132,7 @@ test("uma pessoa pode ter até 3 cargos; o verso segue o cargo ministerial", asy
   assert.equal(d.versoDaFuncao("Diácono, Missionário"), "verso2");
   assert.equal((await req("/api/cadastros", "POST", ficha({ funcao: [] }))).status, 422);
   assert.equal((await req("/api/cadastros", "POST", ficha({ funcao: ["Pastor(a)", "Bispo"] }))).status, 422);
-  assert.equal((await req("/api/cadastros", "POST", ficha({ funcao: ["Diácono", "Presbítero", "Evangelista", "Missionário"] }))).status, 422);
+  assert.equal((await req("/api/cadastros", "POST", ficha({ funcao: ["Diácono", "Presbítero", "Evangelista"] }))).status, 422);
   assert.equal((await req("/api/cadastros", "POST", ficha({ funcao: ["Pastor(a)", "Missionário"] }))).status, 201);
   const c = await login();
   const { membros } = await (await req("/api/secretaria/lista", "POST", {}, c)).json();
@@ -140,4 +140,12 @@ test("uma pessoa pode ter até 3 cargos; o verso segue o cargo ministerial", asy
   assert.equal(membros[0].funcao_solicitada, "Missionário, Pastor(a)");
   const editado = await (await req("/api/secretaria/membros/" + membros[0].id, "PATCH", { ...membros[0], funcao: ["Pastor-presidente", "Missionário"], funcao_aprovada: true }, c)).json();
   assert.equal(editado.funcao, "Missionário, Pastor-presidente");
+});
+
+test("nomes longos viram iniciais no meio, mantendo primeiro e último nome", async () => {
+  const { versoesAbreviadas } = await import("../site/assets/impressao/pdf.js");
+  assert.deepEqual(versoesAbreviadas("Maria Aparecida dos Santos Oliveira"), [
+    "Maria Aparecida dos Santos Oliveira", "Maria Aparecida dos S. Oliveira", "Maria A. dos S. Oliveira", "Maria A. S. Oliveira"]);
+  assert.deepEqual(versoesAbreviadas("Mãe: Ana Lúcia Prado"), ["Mãe: Ana Lúcia Prado", "Mãe: Ana L. Prado"]);
+  assert.deepEqual(versoesAbreviadas("João Lima"), ["João Lima"]);
 });
