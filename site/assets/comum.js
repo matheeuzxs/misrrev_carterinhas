@@ -138,3 +138,24 @@ export async function prepararFoto(file) {
     throw new Error("A foto ficou muito grande. Escolha uma imagem menor.");
   } finally { URL.revokeObjectURL(src); }
 }
+
+// Caixas de cargo: "Membro" sozinho ou outros cargos (até o limite); devolve os cargos marcados.
+export function caixasDeCargo(grupo, limite = 3, aoMudar = () => {}) {
+  const caixas = () => [...grupo.querySelectorAll('input[type="checkbox"]')];
+  const ajustar = () => {
+    const outros = caixas().filter(c => c.value !== "Membro" && c.checked).length;
+    for (const c of caixas()) if (c.value !== "Membro") c.disabled = !c.checked && outros >= limite;
+  };
+  grupo.addEventListener("change", e => {
+    const alvo = e.target;
+    if (alvo.checked && alvo.value === "Membro") for (const c of caixas()) { if (c !== alvo) c.checked = false; }
+    if (alvo.checked && alvo.value !== "Membro") { const m = caixas().find(c => c.value === "Membro"); if (m) m.checked = false; }
+    ajustar(); aoMudar();
+  });
+  return {
+    valores: () => caixas().filter(c => c.checked).map(c => c.value),
+    definir: lista => { const set = new Set(lista); for (const c of caixas()) c.checked = set.has(c.value); ajustar(); },
+    focar: () => caixas()[0]?.focus(),
+    ajustar
+  };
+}

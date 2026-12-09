@@ -1,8 +1,8 @@
-import { $, api, aviso, definirErro, mascarar } from "./comum.js";
-import { PAI_NAO_CONSTA, camposPendentes, limparTexto, digitosTelefone, mascaraCpf, formatarRg, mostrarTelefone, mostrarData, mostrarCpf, hojeSP, validarDados, VERSAO_CONSENTIMENTO, TEXTO_CONSENTIMENTO } from "./dados.js";
+import { $, api, aviso, definirErro, mascarar, caixasDeCargo } from "./comum.js";
+import { PAI_NAO_CONSTA, camposPendentes, limparTexto, digitosTelefone, mascaraCpf, formatarRg, mostrarTelefone, mostrarData, mostrarCpf, hojeSP, validarDados, juntarFuncoes, VERSAO_CONSENTIMENTO, TEXTO_CONSENTIMENTO } from "./dados.js";
 
 const form = $("#member-form");
-const selects = $("#funcao");
+const cargos = caixasDeCargo($("#funcao"), 3, () => preview());
 const entry = $("#entry-step");
 const review = $("#review-step");
 const success = $("#success");
@@ -24,7 +24,7 @@ function getData() {
   return {
     nome: $("#nome").value,
     telefone: $("#telefone").value,
-    funcao: selects.value,
+    funcao: cargos.valores(),
     ...Object.fromEntries(EXTRAS.map(k => [k, $("#" + k).value]))
   };
 }
@@ -35,7 +35,7 @@ function preview() {
   $("#card-name").textContent = name || "Seu nome aqui";
   $("#card-name").classList.toggle("long-name", name.length > 26);
   $("#card-batismo").textContent = mostrarData(data.batismo) || "—";
-  $("#card-role").textContent = data.funcao || "Membro";
+  $("#card-role").textContent = juntarFuncoes(data.funcao) || "Membro";
 }
 
 function showErrors(errors, focus = true) {
@@ -76,7 +76,7 @@ function buildReview(data) {
   const dl = $("#review-data");
   const rows = [
     ["Nome completo", data.nome], ["Telefone com DDD", mostrarTelefone(data.telefone)],
-    ["Cargo na igreja", data.funcao + " (a confirmar pela secretaria)"], ["Data de nascimento", mostrarData(data.nascimento) || F],
+    ["Cargo na igreja", (juntarFuncoes(data.funcao) || "—") + " (a confirmar pela secretaria)"], ["Data de nascimento", mostrarData(data.nascimento) || F],
     ["Data de batismo", mostrarData(data.batismo) || F], ["Estado civil", data.estado_civil || F],
     ["Natural de", data.naturalidade || F], ["Pai", data.pai || F], ["Mãe", data.mae || F],
     ["RG", data.rg || F], ["CPF", mostrarCpf(data.cpf) || F]

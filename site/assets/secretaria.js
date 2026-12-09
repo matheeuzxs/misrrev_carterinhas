@@ -1,5 +1,6 @@
-import { $, api, aviso, linkArquivo, mascarar, prepararFoto } from "./comum.js";
-import { limparTexto, mostrarTelefone, mostrarCpf, mascaraCpf, formatarRg, digitosTelefone, camposPendentes, SITUACOES, validarDados } from "./dados.js";
+import { $, api, aviso, linkArquivo, mascarar, prepararFoto, caixasDeCargo } from "./comum.js";
+import { funcoesDe, limparTexto, mostrarTelefone, mostrarCpf, mascaraCpf, formatarRg, digitosTelefone, camposPendentes, SITUACOES, validarDados } from "./dados.js";
+const cargosFicha = caixasDeCargo($("#ed-funcao"), 3);
 const EXTRAS = ["nascimento","batismo","estado_civil","naturalidade","pai","mae","rg","cpf"];
 
 const base = "/api/secretaria";
@@ -215,7 +216,7 @@ function fillFields(m) {
   $("#ed-nome").value = m.nome;
   $("#ed-telefone").value = mostrarTelefone(m.telefone);
   $("#ed-ano").value = m.ano || "";
-  $("#ed-funcao").value = m.funcao;
+  cargosFicha.definir(funcoesDe(m.funcao));
   for (const k of EXTRAS) $("#ed-" + k).value = (k === "cpf" ? mostrarCpf(m.cpf) : m[k]) || "";
   $("#ed-emissao").value = m.emissao || "";
   $("#ed-funcao_aprovada").checked = Boolean(m.funcao_aprovada);
@@ -283,7 +284,7 @@ dialog.addEventListener("close", clearRecord);
 recordForm.addEventListener("submit", async event => {
   event.preventDefault();
   if (!current || busy) return;
-  const { fields, errors } = validarDados({ nome: $("#ed-nome").value, telefone: $("#ed-telefone").value, ano: $("#ed-ano").value, funcao: $("#ed-funcao").value,
+  const { fields, errors } = validarDados({ nome: $("#ed-nome").value, telefone: $("#ed-telefone").value, ano: $("#ed-ano").value, funcao: cargosFicha.valores(),
     ...Object.fromEntries(EXTRAS.map(k => [k, $("#ed-" + k).value])) });
   if (Object.keys(errors).length) {
     const key = Object.keys(errors)[0];

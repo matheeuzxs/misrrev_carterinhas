@@ -1,8 +1,20 @@
 export const FUNCOES = ["Membro","Cooperador(a)","Diácono","Diaconisa","Presbítero","Evangelista","Missionário","Missionária","Pastor(a)","Pastor-presidente","Pastora-presidente"];
 // Estes cargos usam o verso com a Constituição; os demais usam o verso dos demais cargos.
 export const FUNCOES_MINISTERIAIS = ["Presbítero","Evangelista","Pastor(a)","Pastor-presidente","Pastora-presidente"];
+// Uma pessoa pode ter mais de um cargo; ficam guardados juntos, separados por vírgula, na ordem da lista.
+export const MAX_FUNCOES = 3;
+export function funcoesDe(valor) {
+  const lista = Array.isArray(valor) ? valor : String(valor ?? "").split(",");
+  return lista.map(limparTexto).filter(Boolean);
+}
+export function juntarFuncoes(lista) {
+  let unicas = [...new Set(funcoesDe(lista))];
+  if (unicas.length > 1) unicas = unicas.filter(f => f !== "Membro");
+  return unicas.sort((a, b) => FUNCOES.indexOf(a) - FUNCOES.indexOf(b)).join(", ");
+}
+// Se qualquer um dos cargos for ministerial, a carteirinha usa o verso com a Constituição.
 export function versoDaFuncao(funcao) {
-  return FUNCOES_MINISTERIAIS.includes(funcao) ? "verso" : "verso2";
+  return funcoesDe(funcao).some(f => FUNCOES_MINISTERIAIS.includes(f)) ? "verso" : "verso2";
 }
 export const SITUACOES = { recebido: "Recebido", conferido: "Conferido", emitido: "Emitido" };
 export const ESTADOS_CIVIS = ["Solteiro(a)","Casado(a)","Divorciado(a)","Viúvo(a)","União estável"];
@@ -102,7 +114,8 @@ export function validarDados(data) {
   const nome = limparTexto(data.nome);
   const telefone = digitosTelefone(data.telefone);
   const ano = data.ano == null ? "" : String(data.ano).trim();
-  const funcao = limparTexto(data.funcao);
+  const listaFuncoes = funcoesDe(data.funcao);
+  const funcao = juntarFuncoes(listaFuncoes);
   const nascimento = limparTexto(data.nascimento);
   const batismo = limparTexto(data.batismo);
   const pai = limparTexto(data.pai);
@@ -118,7 +131,9 @@ export function validarDados(data) {
   if (ano && (!/^\d{4}$/.test(ano) || Number(ano) < 1900 || Number(ano) > anoAtual())) {
     errors.ano = "Informe um ano entre 1900 e " + anoAtual() + " ou deixe em branco.";
   }
-  if (!FUNCOES.includes(funcao)) errors.funcao = "Escolha o cargo na lista.";
+  if (!listaFuncoes.length) errors.funcao = "Marque pelo menos um cargo.";
+  else if (!listaFuncoes.every(f => FUNCOES.includes(f))) errors.funcao = "Escolha os cargos na lista.";
+  else if (funcoesDe(funcao).length > MAX_FUNCOES) errors.funcao = "Marque no máximo " + MAX_FUNCOES + " cargos.";
   // Campos em branco não impedem o envio; ficam como pendência para a secretaria. Só valores inválidos bloqueiam.
   if (nascimento && (!dataValida(nascimento) || nascimento < "1900-01-01" || nascimento > hoje)) errors.nascimento = "Confira a data de nascimento.";
   if (batismo && (!dataValida(batismo) || batismo < "1900-01-01" || batismo > hoje)) errors.batismo = "Confira a data de batismo.";

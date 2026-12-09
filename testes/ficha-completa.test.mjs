@@ -122,3 +122,22 @@ test("missionário e missionária são cargos aceitos e usam o verso dos demais 
   const { versoDaFuncao } = await import("../site/assets/dados.js");
   assert.equal(versoDaFuncao("Missionária"), "verso2");
 });
+
+test("uma pessoa pode ter até 3 cargos; o verso segue o cargo ministerial", async t => {
+  const { req, login } = servico(t);
+  const d = await import("../site/assets/dados.js");
+  assert.equal(d.juntarFuncoes(["Missionário", "Pastor(a)"]), "Missionário, Pastor(a)");
+  assert.equal(d.juntarFuncoes(["Pastor(a)", "Membro", "Missionário", "Pastor(a)"]), "Missionário, Pastor(a)");
+  assert.equal(d.versoDaFuncao("Missionário, Pastor(a)"), "verso");
+  assert.equal(d.versoDaFuncao("Diácono, Missionário"), "verso2");
+  assert.equal((await req("/api/cadastros", "POST", ficha({ funcao: [] }))).status, 422);
+  assert.equal((await req("/api/cadastros", "POST", ficha({ funcao: ["Pastor(a)", "Bispo"] }))).status, 422);
+  assert.equal((await req("/api/cadastros", "POST", ficha({ funcao: ["Diácono", "Presbítero", "Evangelista", "Missionário"] }))).status, 422);
+  assert.equal((await req("/api/cadastros", "POST", ficha({ funcao: ["Pastor(a)", "Missionário"] }))).status, 201);
+  const c = await login();
+  const { membros } = await (await req("/api/secretaria/lista", "POST", {}, c)).json();
+  assert.equal(membros[0].funcao, "Missionário, Pastor(a)");
+  assert.equal(membros[0].funcao_solicitada, "Missionário, Pastor(a)");
+  const editado = await (await req("/api/secretaria/membros/" + membros[0].id, "PATCH", { ...membros[0], funcao: ["Pastor-presidente", "Missionário"], funcao_aprovada: true }, c)).json();
+  assert.equal(editado.funcao, "Missionário, Pastor-presidente");
+});
