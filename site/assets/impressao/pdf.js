@@ -276,3 +276,30 @@ export async function gerarPdf({model,artes,fichas,papel="A4",virada="longa",mar
   return doc.save();
 }
 
+
+// Carteirinha digital: frente em cima e verso embaixo, ampliados numa página A4 para ver na tela.
+export async function montarDigital(bytesDoCartao, nome) {
+  const origem=await PDFDocument.load(bytesDoCartao);
+  const doc=await PDFDocument.create();
+  doc.setTitle("Carteirinha digital · "+nome);
+  doc.setCreator("Secretaria MISRREV");
+  const paginas=await doc.embedPdf(origem,origem.getPageIndices());
+  const [W,H]=[mm(210),mm(297)], largura=mm(190), margem=(W-largura)/2;
+  const page=doc.addPage([W,H]);
+  page.drawRectangle({x:0,y:0,width:W,height:H,color:rgb(.95,.96,.97)});
+  const fonte=await doc.embedFont(StandardFonts.HelveticaBold);
+  const titulo="Carteirinha de membro digital";
+  page.drawText(titulo,{x:(W-fonte.widthOfTextAtSize(titulo,11))/2,y:H-mm(12),size:11,font:fonte,color:rgb(.06,.14,.28)});
+  let topo=H-mm(19);
+  for(const [i,emb] of paginas.entries()) {
+    const altura=largura*emb.height/emb.width;
+    page.drawRectangle({x:margem-1.5,y:topo-altura-1.5,width:largura+3,height:altura+3,color:rgb(.78,.81,.85)});
+    page.drawPage(emb,{x:margem,y:topo-altura,width:largura,height:altura});
+    const rotulo=i===0?"Frente":"Verso";
+    const f2=await doc.embedFont(StandardFonts.Helvetica);
+    topo-=altura+mm(4);
+    page.drawText(rotulo,{x:(W-f2.widthOfTextAtSize(rotulo,8))/2,y:topo,size:8,font:f2,color:rgb(.4,.45,.52)});
+    topo-=mm(6);
+  }
+  return doc.save();
+}

@@ -51,7 +51,7 @@
 .escolha{margin:4px 0 16px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fbfaf7}
 .escolha-topo{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}.escolha-topo .field{flex:1;min-width:200px;margin:0}
 .escolha-botoes{display:flex;gap:12px;padding-bottom:10px}
-.lista-escolha{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;max-height:300px;overflow:auto}
+.lista-escolha{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px;max-height:300px;overflow:auto}
 .lista-escolha label{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:7px;background:#fff;border:1px solid #e4e8ee;cursor:pointer;font-size:14px;font-weight:600}
 .lista-escolha input{width:17px;height:17px;accent-color:var(--navy);flex-shrink:0}
 .lista-escolha small{margin-left:auto;font-weight:400;color:#7b8796;font-size:12px}
@@ -66,3 +66,8 @@
 .impressao-fixa{margin:0 0 12px;padding:10px 14px;border-radius:8px;background:#eef2f8;color:#14233b;font-size:14px}
 .ajustes-impressao{margin:0 0 14px}.ajustes-impressao summary{cursor:pointer;font-size:13px;color:#5d6b7c;font-weight:600;padding:4px 0}
 .ajustes-impressao[open] summary{margin-bottom:10px}
+.lista-escolha li{display:flex;gap:6px;align-items:stretch}
+.lista-escolha li label{flex:1;min-width:0}
+.lista-escolha label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn-digital{flex-shrink:0;padding:0 10px;border:1px solid #c9b48c;border-radius:7px;background:#fbf8f1;color:#7a5413;font:600 12px var(--sans);cursor:pointer}
+.btn-digital:hover{background:#f5ecd8}.btn-digital:disabled{opacity:.5;cursor:wait}

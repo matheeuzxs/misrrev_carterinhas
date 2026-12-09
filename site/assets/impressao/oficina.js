@@ -1,7 +1,7 @@
 import { $, api, aviso } from "../comum.js";
 import { chaveBusca } from "../dados.js";
 import { modeloInicial, conferirModelo, LIMITE_ARTE } from "./modelo.js";
-import { lerFundo, dimensoesFundo, conferirProporcao, montarFolha, gerarPdf } from "./pdf.js";
+import { lerFundo, dimensoesFundo, conferirProporcao, montarFolha, gerarPdf, montarDigital } from "./pdf.js";
 
 const apiBase="/api/secretaria/carteirinhas";
 const refs={ frente:null,verso:null,verso2:null };
@@ -269,7 +269,12 @@ function desenharEscolha() {
     box.type="checkbox";box.checked=escolhidos.has(m.id);box.disabled=ocupado;
     box.addEventListener("change",()=>{if(box.checked)escolhidos.add(m.id);else escolhidos.delete(m.id);limparDownload();resumo();});
     nome.textContent=m.nome;cargo.textContent=m.funcao;
-    label.append(box,nome,cargo);li.append(label);return li;
+    label.append(box,nome,cargo);
+    const digital=document.createElement("button");
+    digital.type="button";digital.className="btn-digital";digital.disabled=ocupado;
+    digital.textContent="Digital (PDF)";digital.title="Baixar a carteirinha digital de "+m.nome;
+    digital.addEventListener("click",()=>exportarDigital(m.id));
+    li.append(label,digital);return li;
   }));
 }
 $("#busca-nome").addEventListener("input",desenharEscolha);
@@ -343,6 +348,28 @@ function entregarPdf(bytes,nome) {
   link.hidden=false;
   link.click();
 }
+const lerFoto=async m=>{
+  const r=await privado("/api/secretaria/membros/"+m.id+"/foto",{raw:true,headers:{"X-Revisao":String(m.revisao)}});
+  if(!r.headers.get("Content-Type")?.includes("image/jpeg"))throw new Error("Não foi possível abrir a foto de "+m.nome+".");
+  return new Uint8Array(await r.arrayBuffer());
+};
+// Carteirinha digital: PDF de uma pessoa, frente e verso no tamanho do cartão, sem marcas de corte.
+async function exportarDigital(id) {
+  if(!lote||alterado||ocupado||consultando)return;
+  limparDownload();setBusy(true);
+  try{
+    lote=await consultar();atualizarPendencias();resumo();
+    const m=lote.prontas.find(x=>x.id===id);
+    if(!m)throw new Error("Esta ficha mudou ou deixou de estar pronta. Confira a lista e tente de novo.");
+    aviso($("#batch-msg"),"Montando a carteirinha digital de "+m.nome+"…",true);
+    const cartao=await gerarPdf({model:salvo.config,artes:refs,fichas:[m],papel:"individual",marcasDeCorte:false,getFoto:lerFoto});
+    const bytes=await montarDigital(cartao,m.nome);
+    const nome=m.nome.normalize("NFD").replace(/\p{M}/gu,"").replace(/[^A-Za-z0-9 ]+/g,"").trim().replace(/\s+/g,"-");
+    entregarPdf(bytes,"carteirinha-digital-"+(nome||"membro")+".pdf");
+    aviso($("#batch-msg"),"Carteirinha digital de "+m.nome+" pronta: frente e verso ampliados numa página.",true);
+  }catch(error){aviso($("#batch-msg"),error.message);}
+  finally{setBusy(false);}
+}
 async function exportar(uma) {
   if(!lote||alterado||ocupado||consultando)return;
   limparDownload();setBusy(true);
@@ -357,11 +384,7 @@ async function exportar(uma) {
     aviso($("#batch-msg"),"Preparando o PDF…",true);
     const bytes=await gerarPdf({
       model:salvo.config,artes:refs,fichas,papel,virada:$("#virada").value,marcasDeCorte:$("#marks").checked,
-      getFoto:async m=>{
-        const r=await privado("/api/secretaria/membros/"+m.id+"/foto",{raw:true,headers:{"X-Revisao":String(m.revisao)}});
-        if(!r.headers.get("Content-Type")?.includes("image/jpeg"))throw new Error("Não foi possível abrir a foto de "+m.nome+".");
-        return new Uint8Array(await r.arrayBuffer());
-      },
+      getFoto:lerFoto,
       onProgress:(n,total)=>{if(n===1||n%5===0||n===total) aviso($("#batch-msg"),"Montando "+n+" de "+total+" carteirinhas…",true);}
     });
     const data=new Date().toISOString().slice(0,10);
